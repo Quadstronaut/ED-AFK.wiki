@@ -17,7 +17,7 @@ An experiment in **AI-driven workflows** and how well they can read, interpret, 
 |---|---|
 | **Platform** | Windows 10/11 (PC *Elite Dangerous: Odyssey*) |
 | **Language** | Python 3.11+ |
-| **Status** | **Alpha** — working experiment, not a finished product |
+| **Status** | **Alpha** — the **jump loop works well**; exploration, combat and trading do **not** (see below) |
 | **License (repo root)** | MIT |
 | **License (`ed-autojump` distribution)** | AGPL-3.0-or-later (bundled compass model weights) |
 | **Shippable tool** | `ed-autojump` |
@@ -36,8 +36,27 @@ The engine watches the game's live data feed, decides what state the world is in
 
 A **real-time scene monitor** preempts the running procedure mid-flight on a fresh `FSDJump`, a star-smack, or the connection-error modal. A never-strand re-dispatch driver re-classifies from live state whenever a procedure aborts, and a heat-sink watchdog daemon runs alongside — so the bot rarely dead-ends.
 
+### What actually works
+
+Stated plainly, because "alpha" covers too much ground. **The jump loop is the
+finished part.** Everything else ranges from partially validated to not built.
+
+| Subsystem | State |
+|---|---|
+| **A→B jump loop** — arrival, traversal, orient, jump, scoop, honk | ✅ **Works, and works well.** Live-validated over hundreds of consecutive jumps, including a cross-galaxy run toward Colonia and a ~24h run on stream. |
+| **Real-time recovery** — star-smack, connection-error, FSD malfunction, never-strand re-dispatch | ✅ Exercised live alongside the jump loop; the rarer branches see less traffic. |
+| **Docking / route completion** | 🟡 Under live validation. Works, with open edges that can occasionally strand a run. |
+| **In-system body tour** — `ed-explore` | ❌ **Does not work.** Every body timed out at 120s with no `AutoScan` — the ship never flew to it. Disabled in config; pulled from the launcher menu in July 2026. |
+| **Combat** — `ed-combat` | ❌ **Not implemented.** Phase-1 scaffold; registers nothing. |
+| **Trading** — `ed-trading` | ❌ **Not implemented.** Phase-1 scaffold; registers nothing. |
+
+The offline unit + replay suite covers the engine, routing, step library, and CV
+— but offline green says nothing about the ❌ rows, which fail (or don't exist)
+at the point where they meet the live game.
+
 > [!NOTE]
-> **Maturity, honestly.** The steady-state **jump loop is live-validated over hundreds of consecutive jumps** (a cross-galaxy run toward Colonia). The offline unit + replay suite covers the engine, routing, step library, and CV. **Docking and the rarer recovery paths are still under active live validation**, there are open edges that can occasionally strand a run, and the **combat / trading** packages are Phase-1 scaffolds that register nothing yet. The **in-system body tour** (`ed-explore`) is disabled: in live testing every body timed out with no `AutoScan`, so it was pulled from the launcher menu in July 2026 and remains off by default. Alpha with open edges — a working experiment that now actually flies.
+> **Further live testing is currently blocked** — the accounts used to develop
+> this were banned. The ❌ rows stay exactly as they are until that changes.
 
 ---
 
@@ -68,10 +87,10 @@ A layered, **six-package** Python workspace under `projects/`. The dependency di
 
 ```mermaid
 flowchart TD
-    autojump[ed-autojump<br/>the shippable tool + TOML procedures] --> core[ed-core<br/>the engine]
-    explore[ed-explore<br/>in-system exploration] --> core
-    combat[ed-combat<br/>Phase-1 scaffold] --> core
-    trading[ed-trading<br/>Phase-1 scaffold] --> core
+    autojump[ed-autojump<br/>shippable tool + TOML procedures<br/>WORKING] --> core[ed-core<br/>the engine]
+    explore[ed-explore<br/>in-system exploration<br/>NON-FUNCTIONAL] --> core
+    combat[ed-combat<br/>Phase-1 scaffold<br/>NOT IMPLEMENTED] --> core
+    trading[ed-trading<br/>Phase-1 scaffold<br/>NOT IMPLEMENTED] --> core
     core --> vision[ed-vision<br/>pure perception leaf]
 ```
 
@@ -79,10 +98,10 @@ flowchart TD
 |---|---|
 | **ed-core** | The **engine**: dispatcher, interpreter, step registry, boot/scene determination, the real-time scene monitor, and the shared flight primitives every domain reuses. |
 | **ed-vision** | Pure **perception leaf**: frames in, measurements out. Sends no keys; depends on nothing else in the workspace. |
-| **ed-autojump** | The one **shippable tool** (AGPL-3.0-or-later) plus the editable TOML procedures. |
-| **ed-explore** | In-system body-tour exploration. |
-| **ed-combat** | Phase-1 **scaffold** — registers nothing yet. |
-| **ed-trading** | Phase-1 **scaffold** — registers nothing yet. |
+| **ed-autojump** | The one **shippable tool** (AGPL-3.0-or-later) plus the editable TOML procedures. ✅ the working part. |
+| **ed-explore** | In-system body-tour exploration. ❌ **non-functional** — the tour never completes a body in live testing. |
+| **ed-combat** | Phase-1 **scaffold** — registers nothing yet. ❌ |
+| **ed-trading** | Phase-1 **scaffold** — registers nothing yet. ❌ |
 
 ### The runtime flow
 

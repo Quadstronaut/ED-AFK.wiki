@@ -12,6 +12,12 @@ tool + the editable TOML procedures), `ed-explore` (in-system body tour), and
 `ed-combat` / `ed-trading` (Phase-1 scaffolds that register nothing yet). Each
 is an editable install.
 
+Only the jump loop in `ed-autojump` is validated against the live game.
+`ed-explore` is **non-functional** (the body tour never completes a body), and
+`ed-combat` / `ed-trading` are **not implemented**. Live testing is currently
+blocked, so those three are frozen where they are — treat them as unfinished
+scaffolding rather than as behaviour to preserve.
+
 ---
 
 ## Licensing split — know this before you start
